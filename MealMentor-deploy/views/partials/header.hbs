@@ -1,0 +1,84 @@
+<header class="header-container">
+    <div class="header-left-container">
+        <img src="/images/mealmentor.jpg" width="30px">
+        <a class="site-header" href="/">Meal<span style="color: #db6025;">Mentor</span></a>
+    </div>
+    <div class="header-right-container">
+        <div class="admin-buttons">
+            {{#if isAuthenticated}}
+                {{#if isAdmin}}
+                    <a class="button-link chart-button" href="javascript:getAdminContent()" title="Панель администратора"></a>
+                    <a class="button-link calendar-button" href="javascript:getAdminModerate()" title="Модерация рецептов"></a>
+                {{/if}}
+                <a class="button-link add-recipe-button" href="javascript:toAddRecipe()" title="Добавить рецепт"></a>
+            {{/if}}
+        </div>
+        <div class="account-container">
+            {{>accountDropdown username=username isGuest=isGuest}}
+        </div>
+    </div>
+</header>
+<script>
+    async function toAddRecipe() {
+        try {
+            const response = await fetch('/userRecipes/add', {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
+                },
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                window.location.href = '/userRecipes/add';
+            } else {
+                const error = await response.json();
+                alert(error.message || "Доступ запрещен!");
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert("Ошибка соединения");
+        }
+    }
+
+    async function getAdminContent() {
+        try {
+            const response = await fetch('/admin/admincontent', {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
+                },
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                window.location.href = '/admin/admincontent';
+            } else {
+                const error = await response.json();
+                alert(error.message || "Доступ запрещен!");
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert("Ошибка соединения");
+        }
+    }
+
+    async function getAdminModerate() {
+        try {
+            const response = await fetch('/admin/adminmoderate', {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
+                },
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                window.location.href = '/admin/adminmoderate';
+            } else {
+                const error = await response.json();
+                alert(error.message || "Доступ запрещен!");
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert("Ошибка соединения");
+        }
+    }
+</script>

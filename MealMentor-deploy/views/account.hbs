@@ -1,0 +1,60 @@
+<main class="main-container">
+    <div class="recipes-container">
+        <div class="auth-form-wrapper" style="border-radius: 20px;">
+            <form class="auth-form" style="height: fit-content; width: 400px; position: sticky;">
+                <input style="font-family: Montserrat, sans-serif; font-weight: 400;" type="text" placeholder="E-mail" id="email" name="email" class="login-input" readonly>
+                <input style="font-family: Montserrat, sans-serif; font-weight: 400;" type="password" class="login-input" placeholder="Новый пароль" id="password" autocomplete="off" required>
+                <input style="font-family: Montserrat, sans-serif; font-weight: 400;" type="password" class="login-input" placeholder="Повторите новый пароль" id="confirm_password" autocomplete="off" required>
+                <a style="margin-top: 20px;" class="big-green-button disabled-button" href="javascript:changePassword()">Сменить пароль</a>
+            </form>
+        </div>
+    </div>
+</main>
+<script>
+    $(document).ready(async function() {
+        let response = await getGetUser();
+        if (response.status === 200) {
+            let pdata = await response.json();
+            document.getElementById('email').value = pdata.email;
+        } else await handleResponseErrors(response);
+    });
+
+    var password = document.getElementById("password"),
+            confirm_password = document.getElementById("confirm_password");
+    password.onchange  = validatePassword;
+    password.onkeyup  = validatePassword;
+    confirm_password.onkeyup  = validatePassword;
+    confirm_password.onchange  = validatePassword;
+
+    function validatePassword(){
+        if(password.value !== confirm_password.value) {
+            confirm_password.style.backgroundColor  = '#fee4cb';
+            confirm_password.setCustomValidity("Пароли не совпадают!");
+            document.querySelector('.big-green-button').classList.add('disabled-button');
+        }
+        else {
+            confirm_password.style.backgroundColor  = '#f3f6fd';
+            confirm_password.setCustomValidity('');
+            document.querySelector('.big-green-button').classList.remove('disabled-button');
+        }
+    }
+
+    async function changePassword() {
+        try {
+            let newPassword = document.getElementById("password").value;
+            let response = await postChangePassword(newPassword);
+
+            if (!response.ok) { // Лучше использовать response.ok вместо status === 200
+                await handleResponseErrors(response);
+            }
+
+            let { message } = await response.json();
+            alert(message);
+            document.location.assign('/');
+        } catch (error) {
+            console.error('Ошибка при смене пароля:', error);
+            alert('Произошла ошибка при смене пароля. Попробуйте ещё раз.');
+            document.getElementById('error-span').textContent = error.message;
+        }
+    }
+</script>

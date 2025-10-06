@@ -1,0 +1,112 @@
+<div class="blur"></div>
+<div class="auth-form-wrapper">
+    <form class="auth-form" onsubmit="event.preventDefault(); login();">
+        <img src="/images/mealmentor.jpg">
+        <h3>Вход в аккаунт</h3>
+        <span id="error-span" class="error-span"></span>
+        <input style="margin-top: 15px; font-family: Montserrat, sans-serif; font-weight: 400;" type="text" placeholder="E-mail" id="email" name="email" class="login-input" required>
+        <input style="margin-top: 15px; font-family: Montserrat, sans-serif; font-weight: 400;" type="password" placeholder="Пароль" id="password" name="password" class="login-input" required>
+        <button type="submit" class="big-green-button">Войти</button>
+        <a class="auth-link" style="margin-top: 20px;" href="javascript:loginAsGuest();">Войти как гость</a>
+        <a class="auth-link" style="margin-top: 10px;" href='/register'>Ещё нет аккаунта? Зарегистрируйтесь!</a>
+        <a class="auth-link" style="margin-top: 10px;" href='/forgotPassword'>Забыли пароль?</a>
+    </form>
+</div>
+
+<script>
+    // Проверка гостевого режима
+    function isGuestUser() {
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        return user.isGuest === true;
+    }
+
+    async function login() {
+        // Очистка гостевых данных при попытке входа
+        if (isGuestUser()) {
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('user');
+        }
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const errorSpan = document.getElementById("error-span");
+
+        try {
+            const response = await fetch("/login", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            if (response.status === 404) {
+                throw new Error('Пользователь с таким email не найден');
+            }
+
+            if (response.status === 401) {
+                throw new Error('Неверный пароль');
+            }
+
+            if (!response.ok) {
+                throw new Error('Ошибка сервера');
+            }
+
+            const data = await response.json();
+            localStorage.setItem("accessToken", data.accessToken);
+            localStorage.setItem("user", JSON.stringify(data.user));
+
+            window.location.href = '/';
+
+        } catch (error) {
+            errorSpan.textContent = error.message;
+        }
+    }
+
+    async function loginAsGuest() {
+        try {
+            const response = await fetch("/login/guest", {
+                method: 'POST'
+            });
+
+            const data = await response.json();
+
+            localStorage.setItem("accessToken", data.accessToken);
+            localStorage.setItem("user", JSON.stringify({
+                login: 'guest',
+                isGuest: true,
+                isAuthenticated: false
+            }));
+
+            window.location.href = '/';
+        } catch (error) {
+            document.getElementById('error-span').textContent = 'Ошибка гостевого входа';
+        }
+    }
+
+    // Разрешаем доступ к странице авторизации даже для гостей
+    document.addEventListener('DOMContentLoaded', () => {
+        // Очищаем гостевые данные при входе на страницу авторизации
+        if (window.location.pathname === '/login') {
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('user');
+        }
+    });
+</script>
+
+<style>
+    .auth-form-wrapper {
+        position: relative;
+        z-index: 100;
+    }
+
+    .login-input {
+        margin: 15px 0;
+        padding: 10px;
+        width: 100%;
+    }
+
+    .error-span {
+        color: #ff4444;
+        display: block;
+        margin: 10px 0;
+    }
+</style>

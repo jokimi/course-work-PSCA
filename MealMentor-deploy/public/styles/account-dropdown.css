@@ -1,0 +1,51 @@
+.account-dropdown-partial {
+    position: relative;
+    display: block;
+    float: right;
+}
+
+.account-dropdown-button {
+    cursor: pointer;
+    font-size: 0.8em;
+    border: none;
+    display: block;
+    width: fit-content;
+}
+
+.account-dropdown-content {
+    font-family: "Moderustic Regular", serif;
+    display: none;
+    position: absolute;
+    background-color: #ffff;
+    z-index: 1;
+    right: 0;
+    border-radius: 15px;
+    font-size: 14px;
+    width: 130px;
+    box-shadow: 0 0 10px #f3f6fd;
+    height: fit-content;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.account-dropdown-content a {
+    font-size: inherit;
+    color: inherit;
+    padding: 0;
+    text-decoration: none;
+    display: block;
+    border-radius: 15px;
+}
+  
+.account-dropdown-content a:hover {
+    color: #db6025;
+}
+
+.account-dropdown-partial:hover .account-dropdown-content {
+    display: block;
+}
+
+/* Скрываем кнопки добавления рецепта для гостя */
+.is-guest .add-recipe-button {
+    display: none !important;
+}

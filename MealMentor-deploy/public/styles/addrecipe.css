@@ -1,0 +1,213 @@
+.add-recipe-form {
+    width: 800px;
+    border-radius: 10px;
+    margin: auto;
+}
+
+.add-recipe-header {
+    margin: 0 auto; 
+    display:block;
+}
+
+.add-recipe-container {
+    display: flex;
+    flex-direction: column;
+    flex: 2;
+    row-gap: 20px;
+    /* //background: url('images/back.jpg'); */
+    background-color: #ffffff;
+    border-radius: 25px;
+    margin: 15px;
+    padding: 25px;
+    overflow-y: auto;
+    color: inherit;
+}
+
+.instruction-input {
+    resize: none;
+    width: 100%;
+    height: 250px;
+    background-color: #f3f6fd;
+    border: none;
+    border-radius: 15px;
+    padding: 15px 20px;
+    transition: all 0.5s;
+    font-size: 15px;
+    margin: 10px 0 5px 0;
+}
+.instruction-input:focus {
+    border: none;
+    background: #fcf4ec;
+    outline: none;
+}
+
+.add-select-container {
+    display: flex; 
+    width: 100%;  
+    margin: 10px 0;
+    gap: 10px;
+}
+
+.add-input-text {
+    display: block;
+    height: 50px;
+    width: 100%;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 2em;
+    border: none; 
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 10px; 
+    background-color: #f3f6fd;
+}
+
+.add-input-text:focus {
+    transition: all 0.5s;
+    background: #fcf4ec;
+}
+
+.add-input-select {
+    appearance: none;
+    box-sizing: border-box;
+    width: 100%;
+    font-family: "Consolas", monospace;
+    padding: 10px 20px;
+    height: 50px;
+    display: block;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 2em;
+    border-radius: 10px;
+    background-color: #f3f6fd;
+    border: 0;
+    outline: 0;
+    margin-top: 10px;
+    transition: 0.2s linear;
+}
+
+.add-input-select:hover,
+.add-input-select:focus {
+    background-color: #fcf4ec;
+    border: none;
+}
+
+.add-input-select option {
+    outline: none;
+    background-color: #ffff;
+    line-height: 2em;
+    font-size: inherit;
+    width: 130px;
+    box-shadow: 0 0 10px #f3f6fd;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    border-radius: 15px;
+}
+
+.add-input-select option:hover {
+    background-color: #db6025;
+    color: white;
+}
+
+.add-ingredients-table {
+    font-family: "Consolas", monospace;
+    width: 50%;
+    margin: 10px auto;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    gap: 0;
+}
+.add-ingredients-item {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    align-items: center;
+    padding: 10px 15px;
+    margin: 0;
+}
+
+.add-ingredients-item input {
+    width: 70px;
+    align-self: flex-end;
+    height: 30px;
+} 
+.add-ingredients-item div:first-child {
+    flex: 35;
+}
+.add-ingredients-item div:last-child {
+    flex: 3;
+    width: 100px;
+}
+
+.input-file {
+    position: relative;
+    display: block;
+}
+
+.input-file-text {
+    display: block;
+    height: 50px;
+    width: 80%;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 2em;
+    border: none;
+    padding: 10px 20px;
+    margin: 10px 0;
+    background-color: #f3f6fd;
+    float: left;
+    box-sizing: border-box;
+    border-radius: 10px 0 0 10px;
+}
+.input-file-btn {
+    display: inline-block;
+    cursor: pointer;
+    font-size: 14px;
+    color: white;
+    text-align: center;
+    border-radius: 0 10px 10px 0;
+    line-height: 2em;
+    float: right;
+    width: 20%;
+    height: 50px;
+    padding: 10px;
+    box-sizing: border-box;
+    border: none;
+    margin: 10px 0;
+    font-family: 'Montserrat SemiBold', sans-serif;
+    background-color: #db6025;
+    transition: 0.2s linear;
+}
+.input-file input[type=file] {
+    position: absolute;
+    z-index: -1;
+    opacity: 0;
+    display: block;
+    width: 0;
+    height: 0;
+}
+
+/* Focus */
+.input-file input[type=file]:focus + .input-file-btn {
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+}
+
+/* Hover/active */
+.input-file:hover .input-file-btn {
+    background-color: black;
+}
+.input-file:active .input-file-btn {
+    background-color: black;
+}
+
+/* Disabled */
+.input-file input[type=file]:disabled + .input-file-btn {
+    background-color: #eee;
+}
+
+.big-green-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

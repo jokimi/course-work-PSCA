@@ -1,0 +1,309 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890",
+    "name": "MealMentor API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Регистрация пользователя",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function() {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response has success message\", function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"User registered successfully\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"{{test_user_email}}\",\n    \"login\": \"testuser\",\n    \"password\": \"{{test_user_password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Авторизация пользователя",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function() {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has token\", function() {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.token).to.exist;",
+              "    pm.environment.set(\"user_token\", jsonData.token);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"{{test_user_email}}\",\n    \"password\": \"{{test_user_password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+  "name": "11. Смена пароля",
+  "request": {
+    "method": "POST",
+    "header": [
+      {
+        "key": "Authorization",
+        "value": "Bearer {{user_token}}"
+      },
+      {
+        "key": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "mode": "raw",
+      "raw": "{\n    \"currentPassword\": \"{{test_user_password}}\",\n    \"newPassword\": \"NewPassword123!\"\n}"
+    },
+    "url": "{{base_url}}/changePassword"
+  },
+  "response": [],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "pm.test(\"Status code is 200\", function() {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "pm.test(\"Password changed successfully\", function() {",
+          "    var jsonData = pm.response.json();",
+          "    pm.expect(jsonData.message).to.eql(\"Password updated successfully\");",
+          "    pm.environment.set(\"test_user_password\", \"NewPassword123!\");",
+          "});"
+        ]
+      }
+    }
+  ]
+},
+{
+  "name": "13. Просмотр списка рецептов",
+  "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/"
+  },
+  "response": [],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "pm.test(\"Status code is 200\", function() {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "pm.test(\"Recipes list is returned\", function() {",
+          "    var jsonData = pm.response.json();",
+          "    pm.expect(jsonData.recipes).to.be.an('array');",
+          "    if (jsonData.recipes.length > 0) {",
+          "        pm.environment.set(\"test_recipe_id\", jsonData.recipes[0].id);",
+          "    }",
+          "});"
+        ]
+      }
+    }
+  ]
+},
+{
+  "name": "14. Просмотр подробной информации о рецепте",
+  "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/{{test_recipe_id}}"
+  },
+  "response": [],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "pm.test(\"Status code is 200\", function() {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "pm.test(\"Recipe details returned\", function() {",
+          "    var jsonData = pm.response.json();",
+          "    pm.expect(jsonData.id).to.eql(pm.environment.get(\"test_recipe_id\"));",
+          "});"
+        ]
+      }
+    }
+  ]
+},
+{
+  "name": "15. Поиск рецептов",
+  "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/recipes?search=test"
+  },
+  "response": [],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "pm.test(\"Status code is 200\", function() {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "pm.test(\"Search results returned\", function() {",
+          "    var jsonData = pm.response.json();",
+          "    pm.expect(jsonData).to.be.an('array');",
+          "});"
+        ]
+      }
+    }
+  ]
+},
+{
+  "name": "16. Фильтрация рецептов",
+  "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/recipes?category=1&meal=2"
+  },
+  "response": [],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "pm.test(\"Status code is 200\", function() {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "pm.test(\"Filtered recipes returned\", function() {",
+          "    var jsonData = pm.response.json();",
+          "    pm.expect(jsonData).to.be.an('array');",
+          "});"
+        ]
+      }
+    }
+  ]
+},
+{
+  "name": "17. Добавление рецепта в книгу",
+  "request": {
+    "method": "POST",
+    "header": [
+      {
+        "key": "Authorization",
+        "value": "Bearer {{user_token}}"
+      }
+    ],
+    "url": "{{base_url}}/saved/add/{{test_recipe_id}}"
+  },
+  "response": [],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "pm.test(\"Status code is 200\", function() {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "pm.test(\"Recipe saved successfully\", function() {",
+          "    var jsonData = pm.response.json();",
+          "    pm.expect(jsonData.message).to.eql(\"Рецепт сохранен\");",
+          "});"
+        ]
+      }
+    }
+  ]
+},
+{
+  "name": "20. Добавление нового рецепта",
+  "request": {
+    "method": "POST",
+    "header": [
+      {
+        "key": "Authorization",
+        "value": "Bearer {{user_token}}"
+      },
+      {
+        "key": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "mode": "raw",
+      "raw": "{\n    \"title\": \"Test Recipe\",\n    \"description\": \"Test description\",\n    \"ingredients\": [\n        {\"id\": 1, \"amount\": \"100g\"}\n    ],\n    \"steps\": [\"Step 1\", \"Step 2\"],\n    \"categoryId\": 1,\n    \"mealId\": 1\n}"
+    },
+    "url": "{{base_url}}/userRecipes/add"
+  },
+  "response": [],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "pm.test(\"Status code is 201\", function() {",
+          "    pm.response.to.have.status(201);",
+          "});",
+          "pm.test(\"Recipe created successfully\", function() {",
+          "    var jsonData = pm.response.json();",
+          "    pm.expect(jsonData.id).to.exist;",
+          "    pm.environment.set(\"test_user_recipe_id\", jsonData.id);",
+          "});"
+        ]
+      }
+    }
+  ]
+},
+  ]
+}

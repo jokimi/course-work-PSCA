@@ -1,0 +1,268 @@
+<article class="recipe-details-container">
+    <div style="width: 100%; height: fit-content">
+        <div style="display: block; height: fit-content; font-size: 14px; font-family: 'Moderustic Regular', serif;"><span style="font-size: 21px;">👤</span>&nbsp;&nbsp;<span style="display: inline-block; height: 15px; margin-bottom: 5px; top: -3px; position: relative;">{{recipe.author.login}} &nbsp;•&nbsp; <span id="formatted-date" style="vertical-align: center;">{{recipe.datepublished}}</span></span></div>
+        <div style="display: flex; justify-content: space-between; gap: 15px">
+            <a class="print-link" href="javascript:(print());"></a>
+            <script src="https://yastatic.net/share2/share.js"></script>
+            <div class="ya-share2" data-curtain data-shape="round" data-color-scheme="whiteblack" data-limit="0" data-more-button-type="short" data-services="vkontakte,facebook,telegram"></div>
+        </div>
+    </div>
+    <div>
+        <div>
+            <h1 style="margin-bottom: 20px; font-size: 40px; line-height: 45px;">{{recipe.title}}</h1>
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <div class="rounded-sign" style="background-color: #db6025; color: white; font-size: 15px; font-family: 'Moderustic Regular', serif;">{{recipe.meal.mealname}}</div>
+                <div class="rounded-sign" style="background-color: #db6025; color: white; font-size: 15px; font-family: 'Moderustic Regular', serif;">{{recipe.category.categoryname}}</div>
+                <div class="rounded-sign" style="background-color: #db6025; color: white; font-size: 15px; font-family: 'Moderustic Regular', serif;">Готовка: {{recipe.timetocook}} минут</div>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 15px;">Ингредиенты:</h4>
+                <div class="recipe-ingredients" style="font-size: 15px; padding: 0;">
+                    {{#each recipe.recipe_ingredients}}
+                        <div class="ingredient-container" style="display: flex; align-items: center; margin-bottom: 5px;">
+                            <div class="ingredient-item"
+                                 data-original-quantity="{{quantity}}"
+                                 data-measurement="{{ingredient.measurement}}"
+                                 data-density="{{ingredient.density}}"
+                                 data-piece-weight="{{ingredient.pieceweight}}"
+                                 data-ingredient-name="{{ingredient.ingredientname}}"
+                                 data-type="{{ingredient.ingredienttype}}"> <!-- Изменили на data-type -->
+                                ✔ &nbsp;{{ingredient.ingredientname}} -
+                                <span class="ingredient-quantity">{{quantity}}</span>
+                                <span class="ingredient-measurement">{{ingredient.measurement}}</span>
+                            </div>
+                            <select class="ingredient-converter add-input-select" style="width: fit-content; height: 25px; margin: 0 0 0 8px; padding: 0 10px; font-family: Montserrat, sans-serif; font-weight: 500; font-size: 13px;">
+                                <option value="default">по умолчанию</option>
+                                <option value="grams">г/мл</option>
+                                <option value="tablespoons">ст. л.</option>
+                                <option value="teaspoons">ч. л.</option>
+                                <option value="cups">ст.</option>
+                                <option value="pieces">шт.</option>
+                            </select>
+                        </div>
+                    {{/each}}
+                </div>
+            </div>
+        </div>
+        <div>
+            {{#each recipe.images}}
+                <img src="/images/{{uri}}" alt="{{description}}" style="width: 800px; height: 100%;">
+            {{/each}}
+        </div>
+    </div>
+    <h4 style="display: block; margin: 0 auto">Как приготовить:</h4>
+    <div class="recipe-instruction" style="display: block; white-space: pre-line; font-size: 17px; font-family: 'Moderustic Medium', serif;">{{recipe.instruction}}</div>
+</article>
+<script>
+    function getAvailableUnits(ingredientType, originalMeasurement) {
+        const units = {
+            'default': { name: 'по умолчанию', available: true }
+        };
+        switch(ingredientType) {
+            case 'Чеснок':
+                units.grams = { name: 'г', available: true };
+                units.pieces = { name: 'з.', available: true };
+                break;
+            case 'Жидкий':
+                units.grams = { name: 'мл', available: true };
+                if (originalMeasurement === 'мл') {
+                    units.tablespoons = { name: 'ст. л.', available: true };
+                    units.teaspoons = { name: 'ч. л.', available: true };
+                    units.cups = { name: 'ст.', available: true };
+                }
+                else {
+                    units.grams = { name: 'мл', available: true };
+                }
+                break;
+            case 'Сыпучий':
+                units.grams = { name: 'г', available: true };
+                if (originalMeasurement === 'г') {
+                    units.tablespoons = { name: 'ст. л.', available: true };
+                    units.teaspoons = { name: 'ч. л.', available: true };
+                    units.cups = { name: 'ст.', available: true };
+                }
+                else {
+                    units.grams = { name: 'г', available: true };
+                }
+                break;
+            case 'Штучный':
+                units.grams = { name: 'г', available: true };
+                units.pieces = { name: 'шт.', available: true };
+                break;
+            default:
+                units.grams = { name: 'г/мл', available: true };
+        }
+        return units;
+    }
+
+    function updateConverterSelect(container) {
+        const ingredient = container.querySelector('.ingredient-item');
+        const select = container.querySelector('.ingredient-converter');
+        const ingredientType = ingredient.dataset.type || 'OTHER';
+        const originalMeasurement = (ingredient.dataset.measurement || '').trim();
+        const availableUnits = getAvailableUnits(ingredientType, originalMeasurement);
+        const currentValue = select.value;
+        select.innerHTML = '';
+        for (const [value, unit] of Object.entries(availableUnits)) {
+            if (unit.available) {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = unit.name;
+                select.appendChild(option);
+            }
+        }
+        if (availableUnits[currentValue]?.available) {
+            select.value = currentValue;
+        }
+        else {
+            select.value = 'default';
+        }
+    }
+
+    function convertIngredient(ingredient, conversionType) {
+        const originalQuantity = parseFloat(ingredient.dataset.originalQuantity) || 0;
+        const originalMeasurement = (ingredient.dataset.measurement || '').trim();
+        const density = parseFloat(ingredient.dataset.density) || 1;
+        const pieceWeight = parseFloat(ingredient.dataset.pieceWeight) || 0;
+        const ingredientType = ingredient.dataset.type || 'OTHER';
+        let newQuantity = originalQuantity;
+        let newMeasurement = originalMeasurement;
+        switch(ingredientType) {
+            case 'Чеснок':
+                if (conversionType === 'grams') {
+                    newQuantity = originalQuantity * 5;
+                    newMeasurement = 'г';
+                }
+                else if (conversionType === 'pieces') {
+                    newQuantity = originalQuantity;
+                    newMeasurement = 'з.';
+                }
+                break;
+            case 'Жидкий':
+                if (originalMeasurement === 'мл') {
+                    switch(conversionType) {
+                        case 'tablespoons': newQuantity = originalQuantity / 15; newMeasurement = 'ст. л.'; break;
+                        case 'teaspoons': newQuantity = originalQuantity / 5; newMeasurement = 'ч. л.'; break;
+                        case 'cups': newQuantity = originalQuantity / 250; newMeasurement = 'ст.'; break;
+                    }
+                }
+                else {
+                    switch(originalMeasurement) {
+                        case 'ст. л.': newQuantity = originalQuantity * 15; newMeasurement = 'мл'; break;
+                        case 'ч. л.': newQuantity = originalQuantity * 5; newMeasurement = 'мл'; break;
+                        case 'ст.': newQuantity = originalQuantity * 250; newMeasurement = 'мл'; break;
+                    }
+                }
+                break;
+            case 'Сыпучий':
+                if (originalMeasurement === 'г') {
+                    switch(conversionType) {
+                        case 'tablespoons':
+                            newQuantity = originalQuantity / 15;
+                            newMeasurement = 'ст. л.';
+                            break;
+                        case 'teaspoons':
+                            newQuantity = originalQuantity / 5;
+                            newMeasurement = 'ч. л.';
+                            break;
+                        case 'cups':
+                            newQuantity = originalQuantity / 250;
+                            newMeasurement = 'ст.';
+                            break;
+                    }
+                }
+                else {
+                    switch(originalMeasurement) {
+                        case 'ст. л.': newQuantity = originalQuantity * 15 * density; newMeasurement = 'г'; break;
+                        case 'ч. л.': newQuantity = originalQuantity * 5 * density; newMeasurement = 'г'; break;
+                        case 'ст.': newQuantity = originalQuantity * 250 * density; newMeasurement = 'г'; break;
+                    }
+                }
+                break;
+            case 'Штучный':
+                if (originalMeasurement === 'шт.' && conversionType === 'grams') {
+                    newQuantity = originalQuantity * pieceWeight;
+                    newMeasurement = 'г';
+                }
+                else if (originalMeasurement === 'г' && conversionType === 'pieces') {
+                    newQuantity = originalQuantity / pieceWeight;
+                    newMeasurement = 'шт.';
+                }
+                break;
+            default:
+                console.log('Неизвестный тип ингредиента:', ingredientType);
+        }
+        if (newQuantity % 1 !== 0) {
+            const fraction = toFraction(newQuantity);
+            if (fraction) newQuantity = fraction;
+            else newQuantity = Math.round(newQuantity * 10) / 10;
+        }
+        return {
+            quantity: newQuantity,
+            measurement: newMeasurement
+        };
+    }
+
+    function toFraction(number) {
+        const fractions = [
+            { decimal: 0.25, fraction: "¼" },
+            { decimal: 0.33, fraction: "⅓" },
+            { decimal: 0.5, fraction: "½" },
+            { decimal: 0.66, fraction: "⅔" },
+            { decimal: 0.75, fraction: "¾" }
+        ];
+        const decimalPart = number - Math.floor(number);
+        for (const item of fractions) {
+            if (Math.abs(decimalPart - item.decimal) < 0.05) {
+                const whole = Math.floor(number);
+                return whole > 0 ? `${whole} ${item.fraction}` : item.fraction;
+            }
+        }
+        return null;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.ingredient-container').forEach(container => {
+            const converter = container.querySelector('.ingredient-converter');
+            const ingredient = container.querySelector('.ingredient-item');
+            updateConverterSelect(container);
+            converter.addEventListener('change', function() {
+                console.log('Выбрано:', this.value);
+                const result = convertIngredient(ingredient, this.value);
+                if (result) {
+                    const quantityEl = ingredient.querySelector('.ingredient-quantity');
+                    const measurementEl = ingredient.querySelector('.ingredient-measurement');
+                    if (quantityEl && measurementEl) {
+                        quantityEl.textContent = result.quantity;
+                        measurementEl.textContent = ' ' + result.measurement;
+                    } else {
+                        console.error('Не найдены элементы для отображения');
+                    }
+                }
+            });
+        });
+        const dateElement = document.getElementById('formatted-date');
+        if (dateElement) {
+            dateElement.textContent = formatDate(dateElement.textContent);
+        }
+        document.querySelectorAll('.recipe-instruction').forEach(el => {
+            el.innerHTML = formatInstructions(el.textContent);
+        });
+    });
+
+    function formatDate(dateStr) {
+        const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+            'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+        const [year, month, day] = dateStr.split('-');
+        return `${day} ${months[parseInt(month) - 1]} ${year} г.`;
+    }
+
+    function formatInstructions(text) {
+        return text
+                .replace(/<step>На заметку/g, '✏ &nbsp;<span style="display: inline; font-family: \'MontSerrat\', sans-serif; font-weight: 800;" >На заметку')
+                .replace(/<step>/g, '✱ &nbsp;<span style="display: inline; font-family: \'MontSerrat\', sans-serif; font-weight: 800;">')
+                .replace(/<\/step>/g, '</span>')
+                .replace(/<text>/g, '&nbsp;<span style="display: inline; font-family: \'MontSerrat\', sans-serif; font-weight: 500;">')
+                .replace(/<\/text>/g, '</span><br>');
+    }
+</script>

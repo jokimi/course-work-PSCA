@@ -1,0 +1,119 @@
+.filter-container {
+    height: fit-content;
+}
+
+.filter-fieldset {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    border: none;
+    padding: 0;
+}
+
+.filter-form {
+    display: flex;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    height: fit-content;
+    position: relative;
+    top: -7px;
+    margin-bottom: -20px;
+}
+
+.filter-form > div:first-child {
+    font-size: 0.6em; 
+    gap: 5px; 
+    display: flex; 
+    flex-direction: column; 
+    margin: 10px 10px 36px 10px;
+    flex: 8;
+}
+
+.filter-form.expanded {
+    max-height: 2000px; /* Достаточно большое значение */
+    transition: max-height 0.5s ease-in;
+}
+
+.toggle-filters {
+    cursor: pointer;
+    padding: 10px;
+    background: #db6025;
+    color: white;
+    border-radius: 5px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.toggle-filters-btn {
+    display: block;
+    padding: 0 25px;
+    background-color: #db6025;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.2s linear;
+    margin-bottom: 10px;
+    height: 50px;
+    position: absolute;
+    top: 133px;
+    left: 72px;
+    width: 10%;
+    font-family: Montserrat, sans-serif;
+    font-weight: 600;
+}
+
+.toggle-filters-btn:hover {
+    background-color: black;
+}
+
+.category-checkbox {
+    height: fit-content;
+    display: block;
+    padding: 0;
+    border-radius: 25px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    border: 1px solid #db6025;
+    transition: background-color 0.3s;
+    user-select: none;
+    position: relative;
+    font-weight: 600;
+}
+
+.category-checkbox input[type="checkbox"] {
+    display: none;
+    border-radius: 25px;
+}
+
+.category-checkbox input[type="checkbox"]:checked ~ span,
+.category-checkbox input[type="checkbox"]:checked {
+    /* override bg on checked */
+    background-color: #db6025;
+    color: white;
+    border-radius: 25px;
+}
+
+.category-checkbox input[type="checkbox"]:checked ~ span {
+    font-weight: bold;
+    border-radius: 25px;
+}
+
+.category-checkbox span {
+    display: inline-block;
+    transition: all 0.3s ease;
+    padding: 10px 20px;
+    border-radius: 25px;
+}
+
+/* Change label background when checked */
+.category-checkbox input[type="checkbox"]:checked + span::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-color: black;
+    z-index: -1;
+}

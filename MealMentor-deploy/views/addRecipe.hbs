@@ -1,0 +1,111 @@
+<article class="add-recipe-container">
+    <h1 class="add-recipe-header">Добавьте свой рецепт!</h1>
+    <div>
+        <form class="add-recipe-form" action="/userRecipes/add" method="post">
+            <input style="font-size: 15px; padding: 10px 20px; font-family: 'Consolas', monospace;" type='text' name='title' placeholder='Название рецепта' id="recipe-title" class="add-input-text" required/>
+            <label class="input-file">
+                <span style="font-family: 'Consolas', monospace; font-size: 15px;" class="input-file-text" type="text"></span>
+                <input type="file" name="file" id="recipe-image" required>
+                <span class="input-file-btn">Выберите файл</span>
+            </label>
+            <div class="add-select-container">
+                <select name="categoryId" id="recipe-category" class="add-input-select" required>
+                    <option style="color: #757575; !important" value="" disabled selected>Выберите категорию</option>
+                    {{#each categories}}
+                        <option value="{{categoryid}}">{{categoryname}}</option>
+                    {{/each}}
+                </select>
+                <select name="mealId" id="recipe-meal" class="add-input-select" required>
+                    <option style="color: #757575; !important;" value="" disabled selected>Выберите приём пищи</option>
+                    {{#each meals}}
+                        <option value="{{mealid}}">{{mealname}}</option>
+                    {{/each}}
+                </select>
+                <input type='number' class="add-input-text" id="recipe-time" style="width: 100%; font-size: 15px; padding: 10px 20px; font-family: 'Consolas', monospace;" min="0" name='timetocook' required placeholder='Время приготовления (мин)' oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"/>
+            </div>
+            <div style="width: 100%;">
+                <h1 class="add-recipe-header" style="font-size: 1em; text-align: center; margin: 20px;">Выберите ингредиенты</h1>
+                <div class="add-ingredients-table">
+                    {{#each ingredients}}
+                        <div class="add-ingredients-item">
+                            <div>{{ingredientname}}</div>
+                            <div>
+                                <input type="number" class="add-input-text ingredients-input" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" name="{{ingredientid}}" style="margin: 0" min="0" value="0">
+                            </div>
+                            <div style="margin-left: 5px;">
+                                {{measurement}}
+                            </div>
+                        </div>
+                    {{/each}}
+                </div>
+            </div>
+            <textarea class="instruction-input" type='text' id="recipe-instruction" name='instruction' required value='instruction' placeholder='Инструкция'/></textarea><br/>
+            <span id="error-span" class="error-span"></span>
+            <!--<button type="button" class="big-green-button" onclick="AddRecipe()">Подтвердить</button>-->
+            <a style="margin-bottom: 0" class="big-green-button" href="javascript:(AddRecipe());">Подтвердить</a>
+        </form>
+    </div>
+</article>
+<script>
+    $('.input-file input[type=file]').on('change', function(){
+        let file = this.files[0];
+        $(this).closest('.input-file').find('.input-file-text').html(file.name);
+    });
+
+    async function AddRecipe() {
+        const file = document.getElementById("recipe-image").files[0];
+        const base64 = await toBase64(file);
+
+        const body = {
+            title: document.getElementById("recipe-title").value,
+            categoryid: $('#recipe-category option:selected').val(),
+            mealid: $('#recipe-meal option:selected').val(),
+            timetocook: document.getElementById("recipe-time").value,
+            instruction: document.getElementById("recipe-instruction").value,
+            ingredients: await AddIngredients(),
+            imageBase64: base64,
+            filename: file.name // нужно для сохранения под "recipes/filename"
+        };
+
+        let response = await fetch("/userRecipes/add", {
+            method: 'POST',
+            headers: {
+                'Authorization': localStorage.getItem('token'),
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(body)
+        });
+
+        if (response.ok) {
+            document.location.assign('/userRecipes');
+        }
+        if (response.status === 500) {
+            alert('У Вас нет доступа к этому функционалу!');
+            history.back();
+        }
+        else {
+            let pdata = await response.json();
+            document.getElementById('error-span').innerText = pdata?.error || 'Произошла ошибка';
+        }
+    }
+
+    function toBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    }
+
+    async function AddIngredients() {
+        let ingredientsInputItems = document.getElementsByClassName("ingredients-input");
+        let ingredients = [];
+        Array.prototype.forEach.call(ingredientsInputItems, (item) => {
+            if(item.value > 0)
+                ingredients.push({ingredientid: item.name, quantity: item.value})
+        });
+        return ingredients;
+    }
+</script>

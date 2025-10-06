@@ -1,0 +1,94 @@
+<div class="account-dropdown-partial" style="float: right;">
+    <button class="account-dropdown-button">
+        <p><span id="account-username" style="font-family: 'Moderustic Regular', serif">{{username}}</span></p>
+    </button>
+    <div class="account-dropdown-content">
+        {{#if isGuest}}
+            <a style="padding: 15px;" href="/login">Войти</a>
+        {{else}}
+            <a style="padding: 15px;" href="/account">Мой аккаунт</a>
+            <a style="padding: 15px;" href="/saved">Сохранённое</a>
+            <a style="padding: 15px;" href="javascript:getUserRecipes();">Мои рецепты</a>
+            <a style="padding: 15px;" href="javascript:logout()">Выйти</a>
+        {{/if}}
+    </div>
+</div>
+<script>
+    $(document).ready(function() {
+        // Дополнительная проверка имени пользователя
+        if ($('#account-username').text().trim() === 'Account') {
+            loadUsername();
+        }
+
+        $('.account-dropdown-button').click(function() {
+            $(this).next('.account-dropdown-content').toggle();
+        });
+
+        $(document).click(function(e) {
+            if (!$(e.target).closest('.account-dropdown-partial').length) {
+                $('.account-dropdown-content').hide();
+            }
+        });
+    });
+
+    async function loadUsername() {
+        try {
+            const response = await fetch('/username');
+            if (response.ok) {
+                const data = await response.json();
+                $('#account-username').text(data.username || 'guest');
+            }
+        } catch (error) {
+            console.error('Ошибка при загрузке имени:', error);
+        }
+    }
+
+    async function getUserRecipes() {
+        try {
+            const response = await fetch('/userRecipes');
+            if (response.ok) {
+                window.location.href = '/userRecipes';
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+        }
+    }
+
+    async function logout() {
+        try {
+            // 1. Отправляем запрос на сервер
+            const response = await fetch('/logout', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
+                }
+            });
+
+            // 2. Обрабатываем ответ (без повторного чтения body)
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || 'Logout failed');
+            }
+
+            // 3. Очищаем клиентские данные
+            localStorage.clear();
+            sessionStorage.clear();
+
+            // 4. Удаляем куки
+            document.cookie.split(';').forEach(cookie => {
+                const [name] = cookie.trim().split('=');
+                document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+            });
+
+            // 5. Перенаправляем
+            window.location.href = '/login?logout=success';
+
+        } catch (error) {
+            console.error('Logout failed:', error);
+            localStorage.setItem('logoutError', error.message);
+            window.location.href = '/login?logout=error';
+        }
+    }
+</script>

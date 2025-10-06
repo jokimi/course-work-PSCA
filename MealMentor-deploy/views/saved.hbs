@@ -1,0 +1,41 @@
+<main class="main-container">
+    <div class="recipes-container">
+        <div class="recipes-container-header">
+            <p style="font-weight: 600;">Сохраненных рецептов: <span id="saved-items-count"></span></p>
+        </div>
+        <div class="recipes-items-container saved-projects-items">
+            <div class="saved-recipe-list-wrapper" id="saved-recipe-list"></div>
+        </div>
+    </div>
+</main>
+<script>
+    $(document).ready(async function() {
+        await getSaved();
+    });
+
+    async function deleteAndUpdateSaved(id) {
+        await deleteSavedRecord(id);
+        await getSaved();
+    }
+
+    async function getSaved() {
+        let response = await postGetSaved();
+        let savedItemsCount = document.getElementById('saved-items-count');
+        let recipesContainer = document.getElementById('saved-recipe-list');
+        if (response.status === 200) {
+            let resp = await response.json();
+            let tr = '';
+            let pdata = resp.saved;
+            pdata.forEach(function (value) {
+                let r = recipe(value.recipe);
+                tr += '<div style="display: flex;">' +
+                        r +
+                        '</div>';
+            });
+            recipesContainer.innerHTML = tr;
+            savedItemsCount.innerHTML = pdata.length || 0;
+        }
+        else
+            await handleResponseErrors(response);
+    }
+</script>

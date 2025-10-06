@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+require('dotenv').config(); // Добавлено для загрузки .env
+
+const app = require('../app');
+const debug = require('debug')('recipes:server');
+const https = require('https');
+const fs = require('fs');
+const path = require('path');
+
+// Порт из .env или 10001 по умолчанию
+const port = process.env.PORT || 5000;
+
+// HTTPS конфиг (убедитесь, что файлы сертификатов существуют!)
+const httpsOptions = {
+    key: fs.readFileSync(path.join(__dirname, '../helpers/cert/MealMentor.key')),
+    cert: fs.readFileSync(path.join(__dirname, '../helpers/cert/MealMentor.crt')),
+    passphrase: 'MealMentor'
+};
+
+// Создаем сервер
+const server = https.createServer(httpsOptions, app);
+
+// Запускаем сервер
+server.listen(port, () => {
+    console.log(`Сервер запущен на https://localhost:${port}`);
+    debug(`Сервер запущен на порту ${port}`);
+});
+
+server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+        console.error(`Порт ${port} уже занят!`);
+    } else {
+        console.error('Ошибка сервера:', error);
+    }
+    process.exit(1);
+});

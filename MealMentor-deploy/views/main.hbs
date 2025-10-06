@@ -1,0 +1,53 @@
+<main class="main-container">
+    <div class="recipes-container">
+        {{>searchInput}}
+        {{>filter}}
+        <div class="recipes-statistics-container">
+            <div class="recipes-statistics-data-container">
+                <div class="recipes-statistics-item">
+                    <div>Найдено рецептов: <span id='all-recipes-count'>0</span></div>
+                </div>
+            </div>
+            <div class="view-buttons-container">
+                <div class="list-view-button-wrapper">
+                    <button class="list-view-button inverted-colors"></button>
+                </div>
+                <div class="grid-view-button-wrapper">
+                    <button class="grid-view-button"></button>
+                </div>
+            </div>
+        </div>
+        <div class="recipes-items-container" id="recipes-items-container">
+        </div>
+    </div>
+    <div class="client-messages-container">
+        <div class="client-messages-container-header">
+            <p>Client Messages</p>
+            <button class="client-messages-close-button">
+                <img src="/images/close.svg"/>
+            </button>
+        </div>
+    </div>
+</main>
+<script>
+    $(document).ready(async function() {
+        await getRecipes();
+    });
+
+    async function getRecipes(qs='') {
+        let response = await getRecipesFilterSearch(qs);
+        if (response.status === 200) {
+            let resp = await response.json();
+            let tr = '';
+            let pdata = resp.recipeList;
+            pdata.forEach(function (value) {
+                let r = recipe(value);
+                tr += r;
+            });
+            document.getElementById('recipes-items-container').innerHTML = tr;
+            document.getElementById('all-recipes-count').innerHTML = pdata.length;
+        }
+        else
+            await handleResponseErrors(response);
+    }
+</script>

@@ -1,0 +1,12 @@
+<div class="search-input-container" style="width: 87%; margin-left: 12.5%;">
+    <input class="search-input" type="text" placeholder="Поиск..."/>
+    <img src="/images/search.svg" width="20px" style="margin-right: 10px"/>
+</div>
+<script>
+    $(document).ready(async function() {
+        let input = document.getElementsByClassName('search-input')[0];
+        input.oninput = async function() {
+            await getRecipes(`search=${input.value}`);
+        };
+    });
+</script>

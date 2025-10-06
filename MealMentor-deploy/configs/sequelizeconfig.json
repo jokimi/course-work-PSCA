@@ -1,0 +1,22 @@
+{
+    "dialectOptions": {
+        "ssl": {
+            "require": false,
+            "rejectUnauthorized": false
+        }
+    },
+    "username": "postgres",
+    "password": "jokimi",
+    "database": "MealMentor",
+    "host": "localhost",
+    "dialect": "postgres",
+    "port": 5432,
+    "logging": false,
+    "production": {
+        "use_env_variable": "DATABASE_URL",
+        "dialect": "postgres",
+        "dialectOptions": {
+            "ssl": false
+        }
+    }
+}

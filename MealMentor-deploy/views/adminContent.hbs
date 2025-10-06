@@ -1,0 +1,492 @@
+<main class="admincontent-main-container">
+    <div class="admincontent-container">
+        <div>
+            <div class="recipes-container-header" >
+                <h4 style="margin: auto; font-size: 30px; text-align: center;">Приёмы пищи</h4>
+            </div>
+            <div style="display: flex; align-items: center; margin-top: 15px;">
+                <input type="text" id="meal-id-input" hidden readonly/>
+                <input style="flex: 1; font-size: 15px; padding: 10px 20px; font-family: 'Consolas', monospace;"
+                       type="text" placeholder="Название приёма пищи" class="add-input-text" id="meal-name-input"/>
+                <a href="javascript:addMeal()" class="button-link add-recipe-button" style="margin-left: 20px;"></a>
+                <a href="javascript:updateMeal()" class="button-link edit-recipe-button" style="margin-left: 20px;"></a>
+            </div>
+            <div style="margin: 20px 0;">
+                <table class="admin-content-table">
+                    <tr style="background-color: #fee4cb; padding: 20px;">
+                        <th style="padding: 10px;">mealid</th>
+                        <th colspan="3" style="padding: 10px;">mealname</th>
+                    </tr>
+                    <tbody id="meals-table"></tbody>
+                </table>
+            </div>
+        </div>
+        <div>
+            <div class="recipes-container-header">
+                <h4 style="margin: auto; font-size: 30px;; text-align: center;">Категории рецептов</h4>
+            </div>
+            <div style="display: flex; align-items: center; margin-top: 15px;">
+                <input type="text" id="category-id-input" hidden readonly/>
+                <input style="flex: 1; font-size: 15px; padding: 10px 20px; font-family: 'Consolas', monospace;"
+                       type="text" placeholder="Название категории" class="add-input-text" id="category-name-input"/>
+                <a href="javascript:addCategory()" class="button-link add-recipe-button" style="margin-left: 20px;"></a>
+                <a href="javascript:updateCategory()" class="button-link edit-recipe-button" style="margin-left: 20px;"></a>
+            </div>
+            <div style="margin: 20px 0;">
+                <table class="admin-content-table">
+                    <tr style="background-color: #fee4cb; padding: 20px;">
+                        <th style="padding: 10px;">categoryid</th>
+                        <th colspan="3" style="padding: 10px;">categoryname</th>
+                    </tr>
+                    <tbody id="categories-table">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div>
+            <div class="recipes-container-header">
+                <h4 style="margin: auto; font-size: 30px;; text-align: center;">Ингредиенты</h4>
+            </div>
+            <div style="display: flex; gap: 20px; align-items: center; margin-top: 15px;">
+                <input type="text" id="ingredient-id-input" hidden readonly/>
+                <input style="flex: 1; font-size: 15px; padding: 10px 20px; font-family: 'Consolas', monospace;"
+                       type="text" placeholder="Название ингредиента" class="add-input-text" id="ingredient-name-input"/>
+                <input style="flex: 1; font-size: 15px; padding: 10px 20px; font-family: 'Consolas', monospace;"
+                       type="text" placeholder="Мера измерения" class="add-input-text" id="ingredient-measurement-input"/>
+                <input style="flex: 1; font-size: 15px; padding: 10px 20px; font-family: 'Consolas', monospace;"
+                       type="text" placeholder="Плотность (г/мл)" class="add-input-text" id="ingredient-density-input"/>
+                <input style="flex: 1; font-size: 15px; padding: 10px 20px; font-family: 'Consolas', monospace;"
+                       type="text" placeholder="Вес 1 шт. (г)" class="add-input-text" id="ingredient-pieceweight-input"/>
+                <input style="flex: 1; font-size: 15px; padding: 10px 20px; font-family: 'Consolas', monospace;"
+                       type="text" placeholder="Тип" class="add-input-text" id="ingredient-type-input"/>
+                <a href="javascript:addIngredient()" class="button-link add-recipe-button"></a>
+                <a href="javascript:updateIngredient()" class="button-link edit-recipe-button"></a>
+            </div>
+            <div style="margin: 20px 0;">
+                <table class="admin-content-table" >
+                    <tr style="background-color: #fee4cb; padding: 20px;">
+                        <th style="padding: 10px;">ingredientid</th>
+                        <th style="padding: 10px;">ingredientname</th>
+                        <th style="padding: 10px;">density</th>
+                        <th style="padding: 10px;">pieceweight</th>
+                        <th style="padding: 10px;">ingredienttype</th>
+                        <th style="padding: 10px;"></th>
+                        <th style="padding: 10px;"></th>
+                    </tr>
+                    <tbody id="ingredients-table">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+    let ingredientId = document.getElementById('ingredient-id-input');
+    let ingredientName = document.getElementById('ingredient-name-input');
+    let ingredientMeasurement = document.getElementById('ingredient-measurement-input');
+    let ingredientDensity = document.getElementById('ingredient-density-input');
+    let ingredientPieceWeight = document.getElementById('ingredient-pieceweight-input');
+    let ingredientType = document.getElementById('ingredient-type-input');
+    let mealId = document.getElementById('meal-id-input');
+    let mealName = document.getElementById('meal-name-input');
+    let categoryId = document.getElementById('category-id-input');
+    let categoryName = document.getElementById('category-name-input');
+
+    $(document).ready(async function() {
+        await getMeals();
+        await getCategories();
+        await getIngredients();
+    });
+
+    async function getMeals() {
+        let response = await getGetMeals();
+        if (response.status === 200) {
+            let tr = '';
+            let pdata = (await response.json());
+            console.log(pdata)
+            pdata.forEach(function (value) {
+                let r = `
+                    <tr>
+                        <td style="padding: 10px; width: 13%; text-align: center;">${value.mealid}</td>
+                        <td style="padding: 10px; width: 81%; text-align: left;">${value.mealname}</td>
+                        <td style="padding: 10px; width: 3%; text-align: center;"><a href="javascript:fillMeal(${value.mealid});">✏</a></td>
+                        <td style="padding: 10px; width: 3%; text-align: center;"><a href="javascript:deleteMeal(${Number(value.mealid)});">⮾</a></td>
+                    </tr>
+                `;
+                tr += r;
+            });
+            document.getElementById('meals-table').innerHTML = tr;
+        }
+        else if (response.status === 403) {
+            alert('У Вас нет доступа к этому функционалу!');
+            history.back();
+        }
+        else
+            await handleResponseErrors(response);
+    }
+
+    async function getCategories() {
+        let response = await getGetCategories();
+        if (response.status === 200) {
+            let tr = '';
+            let pdata = (await response.json());
+            console.log(pdata)
+            pdata.forEach(function (value) {
+                let r = `
+                    <tr>
+                        <td style="padding: 10px; width: 13%; text-align: center;">${value.categoryid}</td>
+                        <td style="padding: 10px; width: 81%; text-align: left;">${value.categoryname}</td>
+                        <td style="padding: 10px; width: 3%; text-align: center;"><a href="javascript:fillCategory(${value.categoryid});">✏</a></td>
+                        <td style="padding: 10px; width: 3%; text-align: center;"><a href="javascript:deleteCategory(${value.categoryid});">⮾</a></td>
+                    </tr>
+                `;
+                tr += r;
+            });
+            document.getElementById('categories-table').innerHTML = tr;
+        }
+        else if (response.status === 403) {
+            alert('У Вас нет доступа к этому функционалу!');
+            history.back();
+        }
+        else
+            await handleResponseErrors(response);
+    }
+
+    async function getIngredients() {
+        let response = await getGetIngredients();
+        if (response.status === 200) {
+            let tr = '';
+            let pdata = (await response.json());
+            console.log(pdata)
+            pdata.forEach(function (value) {
+                let r = `
+                    <tr>
+                        <td style="padding: 10px; width: 13%; text-align: center;">${value.ingredientid}</td>
+                        <td style="padding: 10px; width: 36%; text-align: left;">${value.ingredientname} (${value.measurement ?? ''})</td>
+                        <td style="padding: 10px; width: 15%; text-align: center;">${value.density}</td>
+                        <td style="padding: 10px; width: 15%; text-align: center;">${value.pieceweight}</td>
+                        <td style="padding: 10px; width: 15%; text-align: center;">${value.ingredienttype}</td>
+                        <td style="padding: 10px; width: 3%; text-align: center;"><a href="javascript:fillIngredient(${value.ingredientid});">✏</a></td>
+                        <td style="padding: 10px; width: 3%; text-align: center;"><a href="javascript:deleteIngredient(${value.ingredientid});">⮾</a></td>
+                    </tr>
+                `;
+                tr += r;
+            });
+            document.getElementById('ingredients-table').innerHTML = tr;
+        }
+        else if (response.status === 403) {
+            alert('У Вас нет доступа к этому функционалу!');
+            history.back();
+        }
+        else
+            await handleResponseErrors(response);
+    }
+
+    async function deleteIngredient(ingredientid) {
+        let response = await deleteDeleteIngredient(ingredientid);
+        if (response.status === 200) {
+            await getIngredients();
+        }
+        else
+            await handleResponseErrors(response);
+    }
+
+    async function deleteMeal(mealid) {
+        let response = await deleteDeleteMeal(Number(mealid));
+        if (response.status === 200) {
+            await getMeals();
+        }
+        else
+            await handleResponseErrors(response);
+    }
+
+    async function deleteCategory(categoryid) {
+        let response = await deleteDeleteCategory(categoryid);
+        if (response.status === 200) {
+            await getCategories();
+        }
+        else
+            await handleResponseErrors(response);
+    }
+    async function fillIngredient(ingredientid) {
+        let response = await getGetIngredient(ingredientid);
+        if (response.status === 200) {
+            let pdata = await response.json();
+            ingredientId.value = pdata.ingredientid;
+            ingredientName.value = pdata.ingredientname;
+            ingredientMeasurement.value = pdata.measurement;
+            ingredientDensity.value = pdata.density;
+            ingredientPieceWeight.value = pdata.pieceweight;
+            ingredientType.value = pdata.ingredienttype;
+        }
+        else
+            await handleResponseErrors(response);
+    }
+
+    async function fillMeal(mealid) {
+        let response = await getGetMeal(mealid);
+        if (response.status === 200) {
+            let pdata = await response.json();
+            mealId.value = pdata.mealid;
+            mealName.value = pdata.mealname;
+        }
+        else
+            await handleResponseErrors(response);
+    }
+
+    async function fillCategory(categoryid) {
+        let response = await getGetCategory(categoryid);
+        if (response.status === 200) {
+            let pdata = await response.json();
+            console.log('Данные с сервера:', pdata); // И эту
+            categoryId.value = pdata.categoryid;
+            categoryName.value = pdata.categoryname;
+        }
+        else
+            await handleResponseErrors(response);
+    }
+
+    // Общие функции валидации
+    function validateInputs(inputs) {
+        const errors = [];
+
+        inputs.forEach(input => {
+            if (!input.value.trim()) {
+                input.classList.add('error-input');
+                errors.push(`Поле "${input.placeholder}" не заполнено`);
+            } else {
+                input.classList.remove('error-input');
+            }
+        });
+
+        return errors;
+    }
+
+    function showErrors(errors) {
+        if (errors.length > 0) {
+            alert(errors.join('\n'));
+            return false;
+        }
+        return true;
+    }
+
+    // Валидация для ингредиентов
+    function validateIngredient() {
+        const inputs = [
+            { element: ingredientName, placeholder: "Название ингредиента" },
+            { element: ingredientMeasurement, placeholder: "Мера измерения" },
+            { element: ingredientDensity, placeholder: "Плотность" },
+            { element: ingredientPieceWeight, placeholder: "Вес 1 шт." },
+            { element: ingredientType, placeholder: "Тип" }
+        ];
+
+        const errors = validateInputs(inputs.map(i => i.element));
+
+        // Дополнительные проверки для числовых полей
+        if (isNaN(ingredientDensity.value)) {
+            errors.push("Плотность должна быть числом");
+            ingredientDensity.classList.add('error-input');
+        }
+
+        if (isNaN(ingredientPieceWeight.value)) {
+            errors.push("Вес должен быть числом");
+            ingredientPieceWeight.classList.add('error-input');
+        }
+
+        return showErrors(errors);
+    }
+
+    // Валидация для приёмов пищи
+    function validateMeal() {
+        const inputs = [
+            { element: mealName, placeholder: "Название приёма пищи" }
+        ];
+
+        const errors = validateInputs(inputs.map(i => i.element));
+        return showErrors(errors);
+    }
+
+    // Валидация для категорий
+    function validateCategory() {
+        const inputs = [
+            { element: categoryName, placeholder: "Название категории" }
+        ];
+
+        const errors = validateInputs(inputs.map(i => i.element));
+        return showErrors(errors);
+    }
+
+    // Модифицированные функции с валидацией
+    async function addIngredient() {
+        if (!validateIngredient()) return;
+
+        try {
+            let response = await postAddIngredient({
+                ingredientname: ingredientName.value.trim(),
+                measurement: ingredientMeasurement.value.trim(),
+                density: parseFloat(ingredientDensity.value),
+                pieceweight: parseFloat(ingredientPieceWeight.value),
+                ingredienttype: ingredientType.value.trim()
+            });
+
+            if (response.status === 200) {
+                resetIngredientForm();
+                await getIngredients();
+            } else {
+                await handleResponseErrors(response);
+            }
+        } catch (error) {
+            console.error('Error adding ingredient:', error);
+            alert('Ошибка при добавлении ингредиента');
+        }
+    }
+
+    async function updateIngredient() {
+        if (!ingredientId.value) {
+            alert('Сначала выберите ингредиент для редактирования');
+            return;
+        }
+
+        if (!validateIngredient()) return;
+
+        try {
+            let response = await putUpdateIngredient({
+                ingredientid: ingredientId.value,
+                ingredientname: ingredientName.value.trim(),
+                measurement: ingredientMeasurement.value.trim(),
+                density: parseFloat(ingredientDensity.value),
+                pieceweight: parseFloat(ingredientPieceWeight.value),
+                ingredienttype: ingredientType.value.trim()
+            });
+
+            if (response.status === 200) {
+                resetIngredientForm();
+                await getIngredients();
+            } else {
+                await handleResponseErrors(response);
+            }
+        } catch (error) {
+            console.error('Error updating ingredient:', error);
+            alert('Ошибка при обновлении ингредиента');
+        }
+    }
+
+    async function addMeal() {
+        if (!validateMeal()) return;
+
+        try {
+            let response = await postAddMeal({
+                mealname: mealName.value.trim()
+            });
+
+            if (response.status === 200) {
+                resetMealForm();
+                await getMeals();
+            } else {
+                await handleResponseErrors(response);
+            }
+        } catch (error) {
+            console.error('Error adding meal:', error);
+            alert('Ошибка при добавлении приёма пищи');
+        }
+    }
+
+    async function updateMeal() {
+        if (!mealId.value) {
+            alert('Сначала выберите приём пищи для редактирования');
+            return;
+        }
+
+        if (!validateMeal()) return;
+
+        try {
+            let response = await putUpdateMeal({
+                mealid: mealId.value,
+                mealname: mealName.value.trim()
+            });
+
+            if (response.status === 200) {
+                resetMealForm();
+                await getMeals();
+            } else {
+                await handleResponseErrors(response);
+            }
+        } catch (error) {
+            console.error('Error updating meal:', error);
+            alert('Ошибка при обновлении приёма пищи');
+        }
+    }
+
+    async function addCategory() {
+        if (!validateCategory()) return;
+
+        try {
+            let response = await postAddCategory({
+                categoryname: categoryName.value.trim()
+            });
+
+            if (response.status === 200) {
+                resetCategoryForm();
+                await getCategories();
+            } else {
+                await handleResponseErrors(response);
+            }
+        } catch (error) {
+            console.error('Error adding category:', error);
+            alert('Ошибка при добавлении категории');
+        }
+    }
+
+    async function updateCategory() {
+        if (!categoryId.value) {
+            alert('Сначала выберите категорию для редактирования');
+            return;
+        }
+
+        if (!validateCategory()) return;
+
+        try {
+            let response = await putUpdateCategory({
+                categoryid: categoryId.value,
+                categoryname: categoryName.value.trim()
+            });
+
+            if (response.status === 200) {
+                resetCategoryForm();
+                await getCategories();
+            } else {
+                await handleResponseErrors(response);
+            }
+        } catch (error) {
+            console.error('Error updating category:', error);
+            alert('Ошибка при обновлении категории');
+        }
+    }
+
+    // Функции сброса форм
+    function resetIngredientForm() {
+        ingredientId.value = '';
+        ingredientName.value = '';
+        ingredientMeasurement.value = '';
+        ingredientDensity.value = '';
+        ingredientPieceWeight.value = '';
+        ingredientType.value = '';
+    }
+
+    function resetMealForm() {
+        mealId.value = '';
+        mealName.value = '';
+    }
+
+    function resetCategoryForm() {
+        categoryId.value = '';
+        categoryName.value = '';
+    }
+
+    // Очистка ошибок при фокусе
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.classList.remove('error-input');
+        });
+    });
+</script>

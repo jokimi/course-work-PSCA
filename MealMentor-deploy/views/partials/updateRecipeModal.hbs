@@ -1,0 +1,56 @@
+<article class="add-recipe-container" style="width: 100%;">
+    <h1 class="add-recipe-header">Редактирование рецепта</h1>
+    <div style="display: flex; flex-direction: row; gap: 20px; padding: 0 20px">
+        <div>
+            <img id="update-recipe-image" style="width: 285px; height: auto; border-radius: 10px; margin: 0 auto; display: block;">
+        </div>
+        <form class="add-recipe-form">
+            <input type="text" id="recipe-id" hidden/>
+            <input type="text" id="recipe-authorId" hidden/>
+            <input style="margin-top: 0; font-size: 15px; padding: 20px; font-family: 'Consolas', monospace;" type='text' name='title' placeholder='Название рецепта' id="recipe-title" class="add-input-text" required/>
+            <label class="input-file">
+                <span style="font-family: 'Consolas', monospace; font-size: 15px;" class="input-file-text">{{imageFileName}}</span>
+                <input type="file" name="file" id="recipe-image" required>
+                <span class="input-file-btn">Файл</span>
+            </label>
+            <div class="add-select-container">
+                <select name="categoryid" id="recipe-category" class="add-input-select" style="width: 50%;" required>
+                    {{#each categories}}
+                        <option value="{{categoryid}}">{{categoryname}}</option>
+                    {{/each}}
+                </select>
+                <select name="mealid" id="recipe-meal" class="add-input-select" style="width: 50%;" required>
+                    {{#each meals}}
+                        <option value="{{mealid}}">{{mealname}}</option>
+                    {{/each}}
+                </select>
+                <input type='number' class="add-input-text" id="recipe-time" style="width: 100%; font-size: 15px; padding: 10px 20px; font-family: 'Consolas', monospace;" min="0" name='timeToCook' required placeholder='Время приготовления (мин)' oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"/>
+            </div>
+            <div style="width: 100%; margin-left: -142.5px;">
+                <h1 class="add-recipe-header" style="font-size: 1em; text-align: center; margin: 20px;">Выберите ингредиенты</h1>
+                <div class="add-ingredients-table">
+                    {{#each ingredients}}
+                        <div class="add-ingredients-item">
+                            <div>{{ingredientname}}</div>
+                            <div>
+                                <input type="number" class="add-input-text ingredients-input" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" data-ingredientid="{{ingredientid}}" data-ingredientname="{{ingredientname}}" style="margin: 0" min="0" value="0">
+                            </div>
+                            <div style="margin-left: 5px;">
+                                {{measurement}}
+                            </div>
+                        </div>
+                    {{/each}}
+                </div>
+            </div>
+            <textarea class="instruction-input" type='text' style="margin-left: -142.5px; white-space: pre-wrap;" id="recipe-instruction" name='instruction' required value='instruction' placeholder='Инструкция'/></textarea><br/>
+            <span id="error-span" class="error-span" style="margin-left: -142.5px;"></span>
+            <a class="big-green-button" href="javascript:void(0);" style="margin-bottom: 5%; margin-left: 15%;" onclick="updateRecipe()">Подтвердить</a>
+        </form>
+    </div>
+</article>
+<script>
+    $('.input-file input[type=file]').on('change', function() {
+        let file = this.files[0];
+        $(this).closest('.input-file').find('.input-file-text').html(file.name);
+    });
+</script>

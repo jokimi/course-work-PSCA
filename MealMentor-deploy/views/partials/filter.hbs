@@ -1,0 +1,93 @@
+<div class="filter-container">
+    <button class="toggle-filters-btn" onclick="toggleFilters()">
+        Фильтры
+    </button>
+    <form class="filter-form" name="filter">
+        <div>
+            <h3 style="margin-bottom: 10px; font-size: 18px;">Категории:</h3>
+            <fieldset class="filter-fieldset">
+                {{#each categories}}
+                    <label class="category-checkbox">
+                        <input type="checkbox" name="category" value="{{categoryname}}">
+                        <span>{{categoryname}}</span>
+                    </label>
+                {{/each}}
+            </fieldset>
+            <h3 style="margin: 10px 0; font-size: 18px;">Приёмы пищи:</h3>
+            <fieldset class="filter-fieldset">
+                {{#each meals}}
+                    <label class="category-checkbox">
+                        <input type="checkbox" name="meal" value="{{mealname}}">
+                        <span>{{mealname}}</span>
+                    </label>
+                {{/each}}
+            </fieldset>
+            <h3 style="margin: 10px 0; font-size: 18px;">Включить ингредиенты:</h3>
+            <fieldset class="filter-fieldset">
+                {{#each ingredients}}
+                    <label class="category-checkbox">
+                        <input type="checkbox" name="include" value="{{ingredientname}}">
+                        <span>{{ingredientname}}</span>
+                    </label>
+                {{/each}}
+            </fieldset>
+            <h3 style="margin: 10px 0; font-size: 18px;">Исключить ингредиенты:</h3>
+            <fieldset class="filter-fieldset">
+                {{#each ingredients}}
+                    <label class="category-checkbox">
+                        <input type="checkbox" name="exclude" value="{{ingredientname}}">
+                        <span>{{ingredientname}}</span>
+                    </label>
+                {{/each}}
+            </fieldset>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Функция переключения видимости фильтров
+    function toggleFilters() {
+        const form = document.querySelector('.filter-form');
+        const btn = document.querySelector('.toggle-filters-btn');
+
+        form.classList.toggle('expanded');
+
+        // Меняем стрелку на кнопке
+        if (form.classList.contains('expanded')) {
+            btn.innerHTML = 'Фильтры';
+        } else {
+            btn.innerHTML = 'Фильтры';
+        }
+    }
+
+    // Обработчик изменений фильтров
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.forms.filter;
+        form.addEventListener('change', applyFilters);
+    });
+
+    // Функция применения фильтров
+    async function applyFilters() {
+        const form = document.forms.filter;
+        const formData = new FormData(form);
+        const params = {};
+
+        // Преобразуем FormData в объект
+        for (const [key, value] of formData.entries()) {
+            if (params[key]) {
+                params[key].push(value);
+            } else {
+                params[key] = [value];
+            }
+        }
+
+        // Формируем URL с параметрами
+        const queryString = new URLSearchParams(params).toString();
+
+        // Вызываем функцию фильтрации (замени на свою)
+        await getRecipes(queryString);
+
+        // Опционально: закрываем фильтры после применения
+        // toggleFilters();
+    }
+</script>
